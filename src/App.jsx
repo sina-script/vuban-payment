@@ -1,4 +1,4 @@
-import { use, useState } from "react";
+import { useState } from "react";
 import "./App.css";
 
 export default function App() {
@@ -8,6 +8,19 @@ export default function App() {
   const [yearExpiration, setYearExpiration] = useState("");
   const [password, setPassword] = useState("");
   const [captchaCode, setCaptchaCode] = useState("");
+
+  const generateCaptchaCode = () => {
+    const charList =
+      "0123456789qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM";
+    let code = "";
+    for (let i = 1; i < 5; i++) {
+      code = code + charList[Math.floor(Math.random() * charList.length)];
+    }
+    
+    return code;
+  };
+
+    const [showCaptchaCode,setShowCaptchaCode]=useState(()=>generateCaptchaCode())
 
   return (
     <div className="payment-viewport">
@@ -125,7 +138,7 @@ export default function App() {
                   placeholder="Enter your card number"
                   value={cardNumber}
                   onChange={(event) => {
-                    setCardNumber(event.value);
+                    setCardNumber(event.target.value);
                   }}
                 />
               </div>
@@ -156,7 +169,7 @@ export default function App() {
                     placeholder="Enter your cvv2"
                     value={cvv2}
                     onChange={(event) => {
-                      setCvv2(event.value);
+                      setCvv2(event.target.value);
                     }}
                   />
                 </div>
@@ -187,7 +200,7 @@ export default function App() {
                     maxLength={2}
                     value={monthExpiration}
                     onChange={(event) => {
-                      setMonthExpiration(event.value);
+                      setMonthExpiration(event.target.value);
                     }}
                   />
                 </div>
@@ -211,7 +224,7 @@ export default function App() {
                     maxLength={2}
                     value={yearExpiration}
                     onChange={(event) => {
-                      setYearExpiration(event.value);
+                      setYearExpiration(event.target.value);
                     }}
                   />
                 </div>
@@ -257,12 +270,12 @@ export default function App() {
                     placeholder="Enter captcha code"
                     value={captchaCode}
                     onChange={(event) => {
-                      setCaptchaCode(event.value);
+                      setCaptchaCode(event.target.value);
                     }}
                   />
                 </div>
                 <div className="captcha-badge">
-                  <span>4792</span>
+                  <span>{showCaptchaCode}</span>
                 </div>
               </div>
             </div>
