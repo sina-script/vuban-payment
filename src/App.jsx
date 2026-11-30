@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import paymentSchema from "../validators/PaymentValidator";
+import banks from "./../data/banks";
 import "./App.css";
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
   const [yearExpiration, setYearExpiration] = useState("");
   const [password, setPassword] = useState("");
   const [captchaCode, setCaptchaCode] = useState("");
+  const [mainBank, setMainBank] = useState(null);
 
   const generateCaptchaCode = () => {
     const charList = "GAPGPTMASKTOKEN6dj06476su5X0X";
@@ -20,6 +22,20 @@ export default function App() {
     }
 
     return code;
+  };
+
+  const searchBank = () => {
+    const firstSixNumber = cardNumber.slice(0, 6);
+
+    if (firstSixNumber) {
+      const mainBank = banks.find((bank) => {
+        return bank.prefix == firstSixNumber;
+      });
+
+      console.log(mainBank);
+
+      setMainBank(mainBank);
+    }
   };
 
   const [showCaptchaCode] = useState(() => generateCaptchaCode());
@@ -48,6 +64,7 @@ export default function App() {
       setYearExpiration("");
       setPassword("");
       setCaptchaCode("");
+      setMainBank(null);
     } else {
       if (result.error) {
         toast.error(result.error.issues[0].message);
@@ -70,45 +87,16 @@ export default function App() {
 
             <div className="card-top-row">
               <div className="bank-identity">
-                <svg className="bank-svg-logo" viewBox="0 0 28 28" fill="none">
-                  <rect
-                    x="2"
-                    y="2"
-                    width="10"
-                    height="10"
-                    rx="3"
-                    fill="#c084fc"
-                  />
-                  <rect
-                    x="16"
-                    y="2"
-                    width="10"
-                    height="10"
-                    rx="3"
-                    fill="rgba(192, 132, 252, 0.45)"
-                  />
-                  <rect
-                    x="2"
-                    y="16"
-                    width="10"
-                    height="10"
-                    rx="3"
-                    fill="rgba(192, 132, 252, 0.45)"
-                  />
-                  <rect
-                    x="16"
-                    y="16"
-                    width="10"
-                    height="10"
-                    rx="3"
-                    fill="#a855f7"
-                  />
-                  <circle cx="14" cy="14" r="3.5" fill="#ffffff" />
-                </svg>
+                <img
+                  src={mainBank ? mainBank.imgSrc : ""}
+                  alt="Bank Logo"
+                  className={`bank-icon-img ${mainBank ? "" : "d-none"}`}
+                />
 
                 <div className="bank-text-box">
-                  <span className="bank-name">BEHPARDAKHT</span>
-                  <span className="bank-sub">PREMIUM GATEWAY</span>
+                  <span className={`bank-name ${mainBank ? "" : "d-none"}`}>
+                    {mainBank && mainBank.title}
+                  </span>
                 </div>
               </div>
             </div>
@@ -188,6 +176,7 @@ export default function App() {
                     setCardNumber(
                       event.target.value.replace(/\D/g, "").slice(0, 16),
                     );
+                    searchBank();
                   }}
                 />
               </div>
