@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { toast } from "react-hot-toast";
+import paymentSchema from "../validators/PaymentValidator";
 import "./App.css";
 
 export default function App() {
@@ -10,17 +12,50 @@ export default function App() {
   const [captchaCode, setCaptchaCode] = useState("");
 
   const generateCaptchaCode = () => {
-    const charList =
-      "0123456789qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM";
+    const charList = "GAPGPTMASKTOKEN6dj06476su5X0X";
     let code = "";
+
     for (let i = 1; i < 5; i++) {
-      code = code + charList[Math.floor(Math.random() * charList.length)];
+      code += charList[Math.floor(Math.random() * charList.length)];
     }
-    
+
     return code;
   };
 
-    const [showCaptchaCode,setShowCaptchaCode]=useState(()=>generateCaptchaCode())
+  const [showCaptchaCode] = useState(() => generateCaptchaCode());
+  const paddedCardNumber = cardNumber.padEnd(16, "0");
+  const displayMonth = (monthExpiration || "").padEnd(2, "-");
+  const displayYear = (yearExpiration || "").padEnd(2, "-");
+  const displayCvv2 = (cvv2 || "").padEnd(4, "-");
+
+  const paymentHanadler = () => {
+    const newPay = {
+      cardNumber,
+      cvv2,
+      monthExpiration,
+      yearExpiration,
+      password,
+      captchaCode,
+    };
+
+    const result = paymentSchema.safeParse(newPay);
+
+    if (result.success && showCaptchaCode == captchaCode) {
+      toast.success("Payment completed successfully.");
+      setCardNumber("");
+      setCvv2("");
+      setMonthExpiration("");
+      setYearExpiration("");
+      setPassword("");
+      setCaptchaCode("");
+    } else {
+      if (result.error) {
+        toast.error(result.error.issues[0].message);
+      } else {
+        toast.error("The captcha code is incorrect.");
+      }
+    }
+  };
 
   return (
     <div className="payment-viewport">
@@ -70,6 +105,7 @@ export default function App() {
                   />
                   <circle cx="14" cy="14" r="3.5" fill="#ffffff" />
                 </svg>
+
                 <div className="bank-text-box">
                   <span className="bank-name">BEHPARDAKHT</span>
                   <span className="bank-sub">PREMIUM GATEWAY</span>
@@ -78,20 +114,22 @@ export default function App() {
             </div>
 
             <div className="card-digits">
-              <span>6104</span>
-              <span>3378</span>
-              <span>9920</span>
-              <span>4812</span>
+              <span>{paddedCardNumber.slice(0, 4)}</span>
+              <span>{paddedCardNumber.slice(4, 8)}</span>
+              <span>{paddedCardNumber.slice(8, 12)}</span>
+              <span>{paddedCardNumber.slice(12, 16)}</span>
             </div>
 
             <div className="card-meta-row">
               <div className="meta-box">
                 <span className="meta-tag">EXP DATE</span>
-                <span className="meta-val">08 / 29</span>
+                <span className="meta-val">
+                  {displayMonth} / {displayYear}
+                </span>
               </div>
               <div className="meta-box align-right">
                 <span className="meta-tag">CVV2</span>
-                <span className="meta-val">749</span>
+                <span className="meta-val">{displayCvv2}</span>
               </div>
             </div>
           </div>
@@ -102,7 +140,7 @@ export default function App() {
             </div>
             <div className="amount-group">
               <span className="amount-num">12,500,000</span>
-              <span className="amount-curr">IRR</span>
+              <span className="amount-curr">$</span>
             </div>
           </div>
         </div>
@@ -113,7 +151,14 @@ export default function App() {
             <p>Enter your bank card information</p>
           </div>
 
-          <form className="luxury-form">
+          <form
+            className="luxury-form"
+            onKeyUp={(event) => {
+              if (event.key === "Enter") {
+                paymentHanadler();
+              }
+            }}
+          >
             <div className="input-group">
               <label>CARD NUMBER</label>
               <div className="input-wrapper">
@@ -135,10 +180,14 @@ export default function App() {
                 </svg>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  maxLength={16}
                   placeholder="Enter your card number"
                   value={cardNumber}
                   onChange={(event) => {
-                    setCardNumber(event.target.value);
+                    setCardNumber(
+                      event.target.value.replace(/\D/g, "").slice(0, 16),
+                    );
                   }}
                 />
               </div>
@@ -168,9 +217,10 @@ export default function App() {
                     type="password"
                     placeholder="Enter your cvv2"
                     value={cvv2}
-                    onChange={(event) => {
-                      setCvv2(event.target.value);
-                    }}
+                    onChange={(event) =>
+                      setCvv2(event.target.value.replace(/\D/g, "").slice(0, 4))
+                    }
+                    maxLength={4}
                   />
                 </div>
               </div>
@@ -199,9 +249,11 @@ export default function App() {
                     placeholder="mm"
                     maxLength={2}
                     value={monthExpiration}
-                    onChange={(event) => {
-                      setMonthExpiration(event.target.value);
-                    }}
+                    onChange={(event) =>
+                      setMonthExpiration(
+                        event.target.value.replace(/\D/g, "").slice(0, 2),
+                      )
+                    }
                   />
                 </div>
               </div>
@@ -223,9 +275,11 @@ export default function App() {
                     placeholder="yy"
                     maxLength={2}
                     value={yearExpiration}
-                    onChange={(event) => {
-                      setYearExpiration(event.target.value);
-                    }}
+                    onChange={(event) =>
+                      setYearExpiration(
+                        event.target.value.replace(/\D/g, "").slice(0, 2),
+                      )
+                    }
                   />
                 </div>
               </div>
@@ -246,7 +300,12 @@ export default function App() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <input type="password" placeholder="Enter your password" />
+                <input
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
               </div>
             </div>
 
@@ -269,9 +328,8 @@ export default function App() {
                     type="text"
                     placeholder="Enter captcha code"
                     value={captchaCode}
-                    onChange={(event) => {
-                      setCaptchaCode(event.target.value);
-                    }}
+                    maxLength={4}
+                    onChange={(event) => setCaptchaCode(event.target.value)}
                   />
                 </div>
                 <div className="captcha-badge">
@@ -280,7 +338,11 @@ export default function App() {
               </div>
             </div>
 
-            <button type="button" className="pay-submit-btn">
+            <button
+              type="button"
+              className="pay-submit-btn"
+              onClick={paymentHanadler}
+            >
               <span>COMPLETE SECURE PAYMENT</span>
               <svg
                 className="btn-svg-arrow"
